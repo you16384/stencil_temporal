@@ -1,0 +1,55 @@
+# tt-metal を実機で動かす
+#   ビルド    : リポジトリの一番上で docker buildx bake machines(このファイルではビルドしない。tt-metal:runtime と tt-metal:runtime-profiler ができる)
+#   シェル    : docker compose run --rm runtime     ふつうに動かす(時間を測るときはこちら)
+#               docker compose run --rm profiler    デバイスのプロファイラを使って動かす(2026-12-15)
+#   コマンド  : docker compose run --rm runtime <command...>(profiler も同じ)
+#
+# runtime と profiler の違いは、使うイメージ(= 環境変数)だけ。フォルダ・JIT キャッシュ・hugepage などの設定は同じ(下の x-machine を共有する)。
+#   profiler のイメージ tt-metal:runtime-profiler は、tt-metal:runtime に次の環境変数を足しただけ(docker/Dockerfile の runtime-profiler):
+#     TT_METAL_DEVICE_PROFILER=1             デバイスのプロファイラを使う。カーネルに測るコードが入るので、少し遅くなる(時間の測定には runtime を使う)
+#     TT_METAL_PROFILER_DIR=/workspace/profiler  結果の置き場所(このフォルダの profiler/。結果は profiler/.logs/profile_log_device.csv。動かすたびに上書きされる)
+#   DPRINT(-d)・Watcher とは同時に使えない(tt-metal の制限)
+#
+# ホスト側にドライバ (tt-kmd) とファームウェアが入っていて、
+# /dev/tenstorrent が存在することが前提(tt-installer で入れられる)。
+
+# ---- 2 つのサービスで共通の設定(x- で始まる名前は、docker compose がサービスとして扱わない。&machine で名前を付け、<<: *machine で読み込む)
+x-machine: &machine
+  # イメージがないときに Docker Hub から取ってこようとしない(手元で bake したものだけを使う)
+  pull_policy: never
+  working_dir: /workspace
+  devices:
+    # Tenstorrent のカードをコンテナに渡す(ディレクトリ指定で全カードが渡る)
+    - /dev/tenstorrent:/dev/tenstorrent
+  volumes:
+    - ./:/workspace
+    # 正解のファイルの置き場所(リポジトリの answers/ の直下。プロジェクトで共通の正解。2026-12-15 から)を /answers にする(SPEC_COMMON.md の 6 章)
+    - ../../answers:/answers
+    # カーネルの JIT キャッシュを実行ごとに作り直さないよう保持する(runtime と profiler で同じボリュームを使う。
+    #   プロファイラを使うときはカーネルのコンパイルの設定が変わるので、キャッシュは別の項目として作られ、混ざらない)
+    - tt-metal-cache:/root/.cache/tt-metal-cache
+    # ホストの 1 GB の hugepage をコンテナに渡す(tt-metal のファストディスパッチが、ホストとカードのやり取りに使う)。
+    # ホストで /dev/hugepages-1G がマウントされ、1 GB のページが確保されている必要がある(CHEATSHEET_MACHINE.md の 1-1)
+    - /dev/hugepages-1G:/dev/hugepages-1G
+  # hugepage をカードと同じ NUMA ノードに結び付ける(mbind)ための権限。
+  # Docker の既定の設定(seccomp)では、SYS_NICE の権限がないと mbind などが「Operation not permitted」になり、
+  # tt-metal が「hwloc_set_area_membind(): failed」の警告を出す(NUMA ノードが複数の PC では、カード → ホストが遅くなる)
+  cap_add:
+    - SYS_NICE
+  stdin_open: true
+  tty: true
+
+services:
+  # ふつうに動かす
+  runtime:
+    <<: *machine
+    # イメージは docker-bake.hcl の target "machine" で作る
+    image: tt-metal:runtime
+  # デバイスのプロファイラを使って動かす
+  profiler:
+    <<: *machine
+    # イメージは docker-bake.hcl の target "machine-profiler" で作る
+    image: tt-metal:runtime-profiler
+
+volumes:
+  tt-metal-cache:

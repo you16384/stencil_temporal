@@ -1,0 +1,19 @@
+# ビルドの出力とログ(_diamond は 1 つ深い)
+reference/*/builds/
+reference/*/generated/
+way*/*/builds/
+way*/*/generated/
+way*/*/*/builds/
+way*/*/*/generated/
+# デバイスのプロファイラの結果(compose.yaml の profiler サービス)
+profiler/
+
+# 正解のファイルと、不合格のときのデバイスの結果(大きいので git に入れない。make_answer で作る)
+answers/
+make_answer/make_answer
+
+# 結果の分析(図・表・スクリプト)。手元にだけ置く
+results/
+
+# Windows からコピーしたときにできる付属情報のファイル
+*:Zone.Identifier

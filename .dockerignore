@@ -1,0 +1,3 @@
+# docker-bake.hcl のビルドコンテキストはリポジトリの一番上。Docker に送るのは docker/no-patches だけにする
+*
+!docker/no-patches

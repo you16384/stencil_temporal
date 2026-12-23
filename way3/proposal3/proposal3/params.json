@@ -1,0 +1,18 @@
+[
+  {"nx": 352, "ny": 320, "iterations": 65536, "seed": 1},
+  {"nx": 704, "ny": 640, "iterations": 65536, "seed": 1},
+  {"nx": 1056, "ny": 960, "iterations": 65536, "seed": 1},
+  {"nx": 1408, "ny": 1280, "iterations": 65536, "seed": 1},
+  {"nx": 1760, "ny": 1600, "iterations": 65536, "seed": 1},
+  {"nx": 2112, "ny": 1920, "iterations": 65536, "seed": 1},
+  {"nx": 2464, "ny": 2240, "iterations": 65536, "seed": 1},
+  {"nx": 2816, "ny": 2560, "iterations": 65536, "seed": 1},
+  {"nx": 3168, "ny": 2880, "iterations": 65536, "seed": 1},
+  {"nx": 3520, "ny": 3200, "iterations": 65536, "seed": 1},
+  {"nx": 3872, "ny": 3520, "iterations": 65536, "seed": 1},
+  {"nx": 4224, "ny": 3840, "iterations": 65536, "seed": 1},
+  {"nx": 4576, "ny": 4160, "iterations": 65536, "seed": 1},
+  {"nx": 4928, "ny": 4480, "iterations": 65536, "seed": 1},
+  {"nx": 5280, "ny": 4800, "iterations": 65536, "seed": 1},
+  {"nx": 5632, "ny": 5120, "iterations": 65536, "seed": 1}
+]

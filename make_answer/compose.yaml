@@ -1,0 +1,17 @@
+# make_answer を、デバイスのプログラムと同じ環境(コンテナ tt-metal:runtime)で動かすための設定(デバイスは使わない)
+#   シェル    : docker compose run --rm runtime(このフォルダで)
+#   コンテナの中で:g++ -std=c++17 -O2 -pthread -o make_answer make_answer.cpp → ./make_answer
+#   正解の置き場所は、実行ファイル(/workspace/make_answer)の 1 つ上の /answers = リポジトリの answers/(サブフォルダなし)
+services:
+  runtime:
+    # イメージは docker-bake.hcl の target "machine" で作る(ほかの _machine と同じ tt-metal:runtime。g++ が入っている)
+    image: tt-metal:runtime
+    # イメージがないときに Docker Hub から取ってこようとしない(手元で bake したものだけを使う)
+    pull_policy: never
+    working_dir: /workspace
+    volumes:
+      - ./:/workspace
+      # 正解の置き場所:リポジトリの answers/ を、サブフォルダなしでそのまま /answers にする(プロジェクトで共通の答え。git には入れない)
+      - ../answers:/answers
+    stdin_open: true
+    tty: true

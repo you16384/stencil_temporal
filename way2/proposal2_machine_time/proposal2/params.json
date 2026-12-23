@@ -1,0 +1,5 @@
+[
+{"nx": 1408, "ny": 1280, "iterations": 65536, "seed": 1, "diamond_levels": "2"},
+{"nx": 1408, "ny": 1280, "iterations": 65536, "seed": 1, "diamond_levels": "4"},
+{"nx": 1408, "ny": 1280, "iterations": 65536, "seed": 1, "diamond_levels": "16"}
+]

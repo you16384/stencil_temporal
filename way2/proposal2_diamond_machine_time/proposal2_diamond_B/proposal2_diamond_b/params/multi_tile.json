@@ -1,0 +1,7 @@
+{
+  "nx": 1024,
+  "ny": 704,
+  "iterations": 8,
+  "seed": 12345,
+  "diamond_levels": "4"
+}
